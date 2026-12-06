@@ -82,36 +82,3 @@ export function shopStatus(now = new Date()): { open: boolean; label: string } {
   const next = HOURS[(day + 1) % 7][0];
   return { open: false, label: `Closed · opens ${fmt(next)} tomorrow` };
 }
-
-export interface Cut {
-  title: string;
-  category: string;
-  technique: string;
-  video: string;
-  poster: string;
-}
-
-/** Cuts filmed at the shop (from its Instagram). */
-export const CUTS: Cut[] = [
-  {
-    title: 'Natural Mid Taper',
-    category: 'Mid taper',
-    technique: 'Curl-friendly shear blending · seamless mid taper · razor edge work',
-    video: '/videos/natural-mid-taper.mp4',
-    poster: '/videos/natural-mid-taper.jpg'
-  },
-  {
-    title: 'Textured Burst Mullet',
-    category: 'Burst & mullet',
-    technique: 'Scissor-layered texture · clean temple taper · straight-razor lineup',
-    video: '/videos/textured-burst-mullet.mp4',
-    poster: '/videos/textured-burst-mullet.jpg'
-  },
-  {
-    title: 'All-Natural Drop Taper',
-    category: 'No pintura',
-    technique: 'No enhancements · textured fringe crop · precision razor hairline',
-    video: '/videos/all-natural-drop-taper.mp4',
-    poster: '/videos/all-natural-drop-taper.jpg'
-  }
-];
