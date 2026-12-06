@@ -5,7 +5,6 @@ import { EssntlLogo } from './EssntlLogo';
 
 const LINKS = [
   { href: '#barbers', label: 'Barbers' },
-  { href: '#cuts', label: 'Cuts' },
   { href: '#shop', label: 'The shop' },
   { href: '#visit', label: 'Visit' }
 ];

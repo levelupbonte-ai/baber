@@ -1,10 +1,10 @@
-import { ArrowUpRight, Instagram, MapPin, Phone } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, ChevronDown, ChevronUp, Instagram, MapPin, Phone } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { EssntlLogo } from './components/EssntlLogo';
 import { Header } from './components/Header';
 import { LevelUpBuiltBy } from './components/LevelUpBuiltBy';
 import { Reveal } from './components/Reveal';
-import { BARBERS, CUTS, SHOP, shopStatus } from './data/shop';
+import { BARBERS, SHOP, shopStatus } from './data/shop';
 
 const MARQUEE = ['Walk-ins always welcome', `${BARBERS.length} barbers`, 'Open 7 days', 'El Cajon Blvd', 'San Diego'];
 
@@ -29,7 +29,7 @@ function StatusPill({ status }: { status: { open: boolean; label: string } }) {
   );
 }
 
-function Hero({ status }: { status: { open: boolean; label: string } }) {
+function Hero() {
   return (
     <section id="top" className="relative flex min-h-[100svh] items-end overflow-hidden">
       <img
@@ -42,11 +42,8 @@ function Hero({ status }: { status: { open: boolean; label: string } }) {
       <div className="grain" />
 
       <div className="relative mx-auto w-full max-w-[1440px] px-5 pb-14 pt-32 sm:px-10 sm:pb-20">
-        <Reveal>
-          <StatusPill status={status} />
-        </Reveal>
         <Reveal delay={0.1}>
-          <h1 className="font-wordmark mt-7 text-[clamp(4.2rem,15vw,13.5rem)] font-bold uppercase leading-[0.9] tracking-[-0.01em] text-white">
+          <h1 className="font-wordmark text-[clamp(4.2rem,15vw,13.5rem)] font-bold uppercase leading-[0.9] tracking-[-0.01em] text-white">
             The essential
             <br />
             <span className="text-outline">cut.</span>
@@ -107,7 +104,12 @@ function SectionLabel({ index, children }: { index: string; children: string }) 
   );
 }
 
+/** Barbers shown before "See all". */
+const PREVIEW = 7;
+
 function Barbers() {
+  const [showAll, setShowAll] = useState(false);
+  const shown = showAll ? BARBERS : BARBERS.slice(0, PREVIEW);
   return (
     <section id="barbers" className="scroll-mt-[72px] px-5 py-24 sm:px-10 sm:py-32">
       <div className="mx-auto max-w-[1440px]">
@@ -127,7 +129,7 @@ function Barbers() {
         </Reveal>
 
         <ul className="mt-14 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {BARBERS.map((b, i) => (
+          {shown.map((b, i) => (
             <li key={b.handle} className="bg-black">
               <a
                 href={b.bookingUrl}
@@ -157,14 +159,51 @@ function Barbers() {
               </a>
             </li>
           ))}
-          <li className="flex min-h-[132px] flex-col justify-between gap-6 bg-black p-5 sm:min-h-[210px] sm:p-7 lg:col-span-2 xl:col-span-3">
-            <span className="text-[12px] uppercase tracking-[0.2em] text-white/40">No appointment?</span>
-            <div>
-              <p className="font-wordmark text-4xl font-bold uppercase leading-none text-white">Walk-ins welcome</p>
-              <p className="mt-3 text-sm text-white/60">Come by, the next free chair is yours.</p>
-            </div>
-          </li>
+          {showAll ? (
+            <li className="flex min-h-[132px] flex-col justify-between gap-6 bg-black p-5 sm:min-h-[210px] sm:p-7 lg:col-span-2 xl:col-span-3">
+              <span className="text-[12px] uppercase tracking-[0.2em] text-white/40">No appointment?</span>
+              <div>
+                <p className="font-wordmark text-4xl font-bold uppercase leading-none text-white">Walk-ins welcome</p>
+                <p className="mt-3 text-sm text-white/60">Come by, the next free chair is yours.</p>
+              </div>
+            </li>
+          ) : (
+            <li className="bg-black lg:col-span-2 xl:col-span-1">
+              <button
+                type="button"
+                onClick={() => setShowAll(true)}
+                aria-expanded={false}
+                className="group flex size-full min-h-[132px] flex-col justify-between gap-6 bg-white p-5 text-left text-black transition-colors hover:bg-white/90 sm:min-h-[210px] sm:p-7"
+              >
+                <span className="text-[12px] uppercase tracking-[0.2em] text-black/50">
+                  +{BARBERS.length - PREVIEW} more
+                </span>
+                <span className="flex items-end justify-between gap-4">
+                  <span className="font-wordmark text-4xl font-bold uppercase leading-none sm:text-5xl">
+                    See all
+                    <br />
+                    barbers
+                  </span>
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-black text-white transition-transform group-hover:translate-y-0.5">
+                    <ChevronDown className="size-4" />
+                  </span>
+                </span>
+              </button>
+            </li>
+          )}
         </ul>
+        {showAll && (
+          <button
+            type="button"
+            onClick={() => {
+              setShowAll(false);
+              document.getElementById('barbers')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="mx-auto mt-8 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/70 hover:text-white"
+          >
+            Show fewer <ChevronUp className="size-4" />
+          </button>
+        )}
       </div>
     </section>
   );
@@ -175,7 +214,7 @@ function TheShop() {
     <section id="shop" className="scroll-mt-[72px] px-5 pb-24 sm:px-10 sm:pb-32">
       <div className="mx-auto max-w-[1440px]">
         <Reveal>
-          <SectionLabel index="03">The shop</SectionLabel>
+          <SectionLabel index="02">The shop</SectionLabel>
         </Reveal>
         <div className="mt-10 grid gap-4 lg:grid-cols-12">
           <Reveal className="lg:col-span-5">
@@ -232,79 +271,6 @@ function TheShop() {
   );
 }
 
-/** Plays while on screen, pauses when scrolled away (saves battery and data). */
-function CutVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const v = ref.current;
-    if (!v || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) void v.play().catch(() => undefined);
-        else v.pause();
-      },
-      { threshold: 0.35 }
-    );
-    io.observe(v);
-    return () => io.disconnect();
-  }, []);
-  return (
-    <video
-      ref={ref}
-      src={src}
-      poster={poster}
-      muted
-      loop
-      playsInline
-      preload="none"
-      aria-label={label}
-      className="absolute inset-0 size-full object-cover transition-transform duration-[1.2s] group-hover:scale-105"
-    />
-  );
-}
-
-function Cuts() {
-  return (
-    <section id="cuts" className="scroll-mt-[72px] px-5 pb-24 sm:px-10 sm:pb-32">
-      <div className="mx-auto max-w-[1440px]">
-        <Reveal>
-          <SectionLabel index="02">The cuts</SectionLabel>
-          <h2 className="font-wordmark mt-6 text-[clamp(3rem,8vw,7rem)] font-bold uppercase leading-[0.88] text-white">
-            Fresh out
-            <br />
-            the chair.
-          </h2>
-        </Reveal>
-        <div className="-mx-5 mt-12 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
-          {CUTS.map((c, i) => (
-            <Reveal key={c.title} delay={i * 0.08} className="w-[78%] shrink-0 snap-start sm:w-auto">
-              <article className="group">
-                <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-white/5">
-                  <CutVideo src={c.video} poster={c.poster} label={`${c.title}, filmed at ${SHOP.name}`} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
-                  <span className="absolute left-4 top-4 rounded-full bg-black/50 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-white/85 backdrop-blur">
-                    {c.category}
-                  </span>
-                  <div className="absolute inset-x-0 bottom-0 p-5">
-                    <p className="font-wordmark text-3xl font-bold uppercase leading-none text-white sm:text-4xl">{c.title}</p>
-                    <p className="mt-2 text-sm text-white/65">{c.technique}</p>
-                  </div>
-                </div>
-                <a
-                  href="#barbers"
-                  className="mt-4 inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/80 hover:text-white"
-                >
-                  Book this cut <ArrowUpRight className="size-4" />
-                </a>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function Visit({ status }: { status: { open: boolean; label: string } }) {
   const today = new Intl.DateTimeFormat('en-US', { timeZone: SHOP.timeZone, weekday: 'short' }).format(new Date());
   const todayIdx = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(today);
@@ -314,7 +280,7 @@ function Visit({ status }: { status: { open: boolean; label: string } }) {
     <section id="visit" className="scroll-mt-[72px] border-t border-white/10 px-5 py-24 sm:px-10 sm:py-32">
       <div className="mx-auto grid max-w-[1440px] gap-14 lg:grid-cols-2">
         <Reveal>
-          <SectionLabel index="04">Visit</SectionLabel>
+          <SectionLabel index="03">Visit</SectionLabel>
           <h2 className="font-wordmark mt-6 text-[clamp(3rem,8vw,7rem)] font-bold uppercase leading-[0.88] text-white">
             {SHOP.street}
           </h2>
@@ -413,10 +379,9 @@ export default function App() {
       </a>
       <Header />
       <main>
-        <Hero status={status} />
+        <Hero />
         <Marquee />
         <Barbers />
-        <Cuts />
         <TheShop />
         <Visit status={status} />
       </main>
