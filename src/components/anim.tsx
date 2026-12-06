@@ -2,10 +2,8 @@ import Lenis from 'lenis';
 import {
   AnimatePresence,
   motion,
-  useMotionValue,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform
 } from 'motion/react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
@@ -132,39 +130,6 @@ export function ParallaxImage({
         className='absolute inset-0 size-full object-cover'
       />
     </motion.div>
-  );
-}
-
-/** A soft dot that follows the mouse and grows over links (mouse only). */
-export function Cursor() {
-  const [enabled, setEnabled] = useState(false);
-  const [hover, setHover] = useState(false);
-  const x = useMotionValue(-100);
-  const y = useMotionValue(-100);
-  const sx = useSpring(x, { stiffness: 500, damping: 40, mass: 0.4 });
-  const sy = useSpring(y, { stiffness: 500, damping: 40, mass: 0.4 });
-  useEffect(() => {
-    const fine = window.matchMedia('(pointer: fine)').matches;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!fine || reduce) return;
-    setEnabled(true);
-    const move = (e: PointerEvent) => {
-      x.set(e.clientX);
-      y.set(e.clientY);
-      setHover(!!(e.target as Element | null)?.closest('a, button'));
-    };
-    window.addEventListener('pointermove', move, { passive: true });
-    return () => window.removeEventListener('pointermove', move);
-  }, [x, y]);
-  if (!enabled) return null;
-  return (
-    <motion.div
-      aria-hidden
-      className='pointer-events-none fixed left-0 top-0 z-[70] rounded-full bg-white mix-blend-difference'
-      style={{ x: sx, y: sy, translateX: '-50%', translateY: '-50%' }}
-      animate={{ width: hover ? 56 : 12, height: hover ? 56 : 12 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-    />
   );
 }
 

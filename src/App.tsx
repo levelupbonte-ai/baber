@@ -1,6 +1,6 @@
 import { AnimatePresence } from 'motion/react';
 import { type ReactNode, useEffect } from 'react';
-import { Cursor, Intro, PageTransition, scrollToTop, useSmoothScroll } from './components/anim';
+import { Intro, PageTransition, scrollToTop, useSmoothScroll } from './components/anim';
 import { Header } from './components/Header';
 import { NotFound } from './components/NotFound';
 import { BookCta, Footer, MobileBar } from './components/ui';
@@ -56,7 +56,6 @@ export default function App() {
         Skip to content
       </a>
       <Intro />
-      <Cursor />
       <Header path={path} />
       <MobileBar key={path} book={route.book ?? { label: 'Book a barber', to: '/barbers' }} />
       <AnimatePresence mode="wait" onExitComplete={scrollToTop}>
