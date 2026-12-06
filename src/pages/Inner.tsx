@@ -1,7 +1,7 @@
 import { Instagram, MapPin, Phone } from 'lucide-react';
 import { ParallaxImage } from '../components/anim';
 import { Reveal } from '../components/Reveal';
-import { CutCard, Marquee, PageHero, SectionLabel, StatusPill, useShopStatus } from '../components/ui';
+import { CutsRail, Marquee, PageHero, SectionLabel, StatusPill, useShopStatus } from '../components/ui';
 import { CUTS, SHOP } from '../data/shop';
 
 export function CutsPage() {
@@ -14,10 +14,8 @@ export function CutsPage() {
         intro="Filmed at the shop. Tapers, mullets and all-natural cuts, finished with a straight-razor line."
       />
       <section className="px-5 pb-24 sm:px-10 sm:pb-32">
-        <div className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-4 sm:mx-auto sm:grid sm:max-w-[1440px] sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0">
-          {CUTS.map((c, i) => (
-            <CutCard key={c.title} cut={c} index={i} />
-          ))}
+        <div className="mx-auto max-w-[1440px]">
+          <CutsRail cuts={CUTS} />
         </div>
       </section>
     </>
@@ -96,18 +94,18 @@ export function VisitPage() {
               ))}
             </dl>
 
-            <div className="mt-10 flex flex-wrap gap-3">
+            <div className="mt-10 grid gap-3 sm:flex sm:flex-wrap">
               <a
                 href={SHOP.mapsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2.5 rounded-full bg-white px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.16em] text-black transition-transform active:scale-[0.97]"
+                className="inline-flex items-center gap-2.5 justify-center rounded-full bg-white px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.16em] text-black transition-transform active:scale-[0.97]"
               >
                 <MapPin className="size-4" /> Directions
               </a>
               <a
                 href={SHOP.phoneHref}
-                className="inline-flex items-center gap-2.5 rounded-full border border-white/25 px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.16em] text-white hover:bg-white/10"
+                className="inline-flex items-center gap-2.5 justify-center rounded-full border border-white/25 px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.16em] text-white hover:bg-white/10"
               >
                 <Phone className="size-4" /> {SHOP.phone}
               </a>
@@ -115,7 +113,7 @@ export function VisitPage() {
                 href={`https://www.instagram.com/${SHOP.instagram}/`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2.5 rounded-full border border-white/25 px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.16em] text-white hover:bg-white/10"
+                className="inline-flex items-center gap-2.5 justify-center rounded-full border border-white/25 px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.16em] text-white hover:bg-white/10"
               >
                 <Instagram className="size-4" /> @{SHOP.instagram}
               </a>

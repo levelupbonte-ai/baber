@@ -127,3 +127,9 @@ html.lenis body {
 .link-line:hover {
   background-size: 100% 1px;
 }
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}

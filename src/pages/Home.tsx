@@ -3,7 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useRef } from 'react';
 import { ParallaxImage, SplitWords } from '../components/anim';
 import { Reveal } from '../components/Reveal';
-import { BarberCard, CutCard, Marquee, PillLink, SectionLabel, StatusPill, useShopStatus } from '../components/ui';
+import { BarberCard, CutsRail, Marquee, PillLink, SectionLabel, StatusPill, useShopStatus } from '../components/ui';
 import { BARBERS, CUTS, SHOP } from '../data/shop';
 import { Link } from '../lib/router';
 
@@ -54,7 +54,7 @@ function Hero() {
             <p className="max-w-md text-lg leading-relaxed text-white/75">
               {BARBERS.length} barbers under one roof on El Cajon Blvd. Book the chair you want, or just walk in.
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <PillLink to="/barbers">Choose your barber</PillLink>
               <PillLink to={SHOP.mapsUrl} variant="ghost" icon={false}>
                 Get directions
@@ -94,23 +94,23 @@ function BarbersPreview() {
           </Reveal>
         </div>
 
-        <ul className="mt-14 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 lg:grid-cols-3 xl:grid-cols-4">
           {BARBERS.slice(0, PREVIEW).map((b, i) => (
             <BarberCard key={b.handle} barber={b} index={i} />
           ))}
           <li className="bg-black lg:col-span-2 xl:col-span-1">
             <Link
               to="/barbers"
-              className="group flex size-full min-h-[132px] flex-col justify-between gap-6 bg-white p-5 text-left text-black sm:min-h-[210px] sm:p-7"
+              className="group flex size-full min-h-[156px] flex-col justify-between gap-5 bg-white p-4 text-left text-black active:bg-white/85 sm:min-h-[210px] sm:p-7"
             >
               <span className="text-[12px] uppercase tracking-[0.2em] text-black/50">+{BARBERS.length - PREVIEW} more</span>
               <span className="flex items-end justify-between gap-4">
-                <span className="font-wordmark text-4xl font-bold uppercase leading-none sm:text-5xl">
+                <span className="font-wordmark text-[2rem] font-bold uppercase leading-none sm:text-5xl">
                   See all
                   <br />
                   barbers
                 </span>
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-black text-white transition-transform duration-500 group-hover:rotate-45">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-black text-white transition-transform duration-500 group-hover:rotate-45 sm:size-10">
                   <ArrowUpRight className="size-4" />
                 </span>
               </span>
@@ -142,10 +142,8 @@ function CutsTeaser() {
             </Link>
           </Reveal>
         </div>
-        <div className="-mx-5 mt-12 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
-          {CUTS.map((c, i) => (
-            <CutCard key={c.title} cut={c} index={i} />
-          ))}
+        <div className="mt-12">
+          <CutsRail cuts={CUTS} />
         </div>
       </div>
     </section>
@@ -168,7 +166,7 @@ function ShopTeaser() {
             <p className="mt-5 max-w-md text-white/60">
               Concrete, black leather and a real lounge to wait in. Grab a seat and get the cut you came for.
             </p>
-            <div className="mt-8">
+            <div className="mt-8 flex flex-col sm:block">
               <PillLink to="/shop" variant="ghost">
                 Inside the shop
               </PillLink>
@@ -208,7 +206,7 @@ function VisitTeaser() {
               </div>
             ))}
           </dl>
-          <div className="mt-8">
+          <div className="mt-8 flex flex-col sm:block">
             <PillLink to="/visit">Hours & map</PillLink>
           </div>
         </Reveal>

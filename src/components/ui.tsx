@@ -1,5 +1,5 @@
-import { ArrowUpRight } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { ArrowUpRight, MapPin, Phone } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { type Barber, BARBERS, barberPath, type Cut, SHOP, shopStatus } from '../data/shop';
 import { Link } from '../lib/router';
@@ -57,7 +57,7 @@ export function PillLink({
   variant?: 'solid' | 'ghost';
   icon?: boolean;
 }) {
-  const cls = `group inline-flex items-center gap-3 rounded-full px-7 py-4 text-[13px] font-semibold uppercase tracking-[0.18em] transition-[background-color,transform] duration-300 active:scale-[0.97] ${
+  const cls = `group inline-flex items-center justify-center gap-3 rounded-full px-7 py-4 text-[13px] font-semibold uppercase tracking-[0.18em] transition-[background-color,transform] duration-300 active:scale-[0.97] ${
     variant === 'solid' ? 'bg-white text-black hover:bg-white/85' : 'border border-white/30 text-white hover:bg-white/10'
   }`;
   const inner = (
@@ -135,11 +135,11 @@ export function BarberCard({ barber, index }: { barber: Barber; index: number })
       initial={reduce ? false : { opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '0px 0px -6% 0px' }}
-      transition={{ duration: 0.8, ease: EASE, delay: (index % 4) * 0.07 }}
+      transition={{ duration: 0.8, ease: EASE, delay: (index % 4) * 0.06 }}
     >
       <Link
         to={barberPath(barber)}
-        className="group relative flex h-full min-h-[132px] flex-col justify-between gap-6 overflow-hidden p-5 sm:min-h-[210px] sm:p-7"
+        className="group relative flex h-full min-h-[156px] flex-col justify-between gap-5 overflow-hidden p-4 active:bg-white/[0.06] sm:min-h-[210px] sm:p-7"
       >
         {/* White fill that rises from the bottom on hover */}
         <span className="absolute inset-0 origin-bottom scale-y-0 bg-white transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100" />
@@ -147,19 +147,19 @@ export function BarberCard({ barber, index }: { barber: Barber; index: number })
           <span className="text-[12px] tracking-[0.2em] text-white/40 transition-colors duration-500 group-hover:text-black/50">
             {String(number).padStart(2, '0')}
           </span>
-          <span className="grid size-10 place-items-center rounded-full border border-white/20 text-white transition-all duration-500 group-hover:rotate-45 group-hover:border-black group-hover:bg-black">
+          <span className="grid size-8 place-items-center rounded-full border border-white/20 text-white transition-all duration-500 group-hover:rotate-45 group-hover:border-black group-hover:bg-black sm:size-10">
             <ArrowUpRight className="size-4" />
           </span>
         </div>
         <div className="relative">
-          <p className="font-wordmark text-4xl font-bold uppercase text-white transition-[color,transform] duration-500 group-hover:translate-x-1 group-hover:text-black sm:text-5xl">
+          <p className="font-wordmark text-[2.6rem] font-bold uppercase leading-none text-white transition-[color,transform] duration-500 group-hover:translate-x-1 group-hover:text-black sm:text-5xl">
             {barber.name}
           </p>
-          <div className="mt-3 flex items-center justify-between gap-3 text-sm">
+          <div className="mt-2 flex items-center justify-between gap-3 text-[12px] sm:mt-3 sm:text-sm">
             <span className="truncate text-white/60 transition-colors duration-500 group-hover:text-black/70">
               @{barber.handle}
             </span>
-            <span className="shrink-0 rounded-full border border-white/15 px-2.5 py-1 text-[11px] uppercase tracking-[0.15em] text-white/50 transition-colors duration-500 group-hover:border-black/20 group-hover:text-black/60">
+            <span className="hidden shrink-0 rounded-full border border-white/15 px-2.5 py-1 text-[11px] uppercase tracking-[0.15em] text-white/50 transition-colors duration-500 group-hover:border-black/20 group-hover:text-black/60 sm:inline">
               View profile
             </span>
           </div>
@@ -204,7 +204,7 @@ export function CutCard({ cut, index }: { cut: Cut; index: number }) {
   const reduce = useReducedMotion();
   return (
     <motion.article
-      className="group w-[78%] shrink-0 snap-start sm:w-auto"
+      className="group w-[80%] shrink-0 snap-center sm:w-auto"
       initial={reduce ? false : { opacity: 0, y: 60, clipPath: 'inset(12% 0% 0% 0% round 16px)' }}
       whileInView={{ opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 16px)' }}
       viewport={{ once: true, margin: '0px 0px -8% 0px' }}
@@ -285,10 +285,10 @@ const FOOTER_LINKS = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 px-5 pb-10 pt-16 sm:px-10">
+    <footer className="border-t border-white/10 px-5 pb-28 pt-16 sm:px-10 md:pb-10">
       <div className="mx-auto max-w-[1440px]">
-        <div className="grid gap-10 sm:grid-cols-3">
-          <div className="space-y-3">
+        <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
+          <div className="col-span-2 space-y-3 sm:col-span-1">
             <EssntlLogo compact />
             <p className="max-w-xs text-sm text-white/50">
               {BARBERS.length} barbers under one roof. Book the chair you want, or just walk in.
@@ -334,5 +334,85 @@ export function Footer() {
         </div>
       </div>
     </footer>
+  );
+}
+
+/** The three cut videos: swipe rail with dots on phones, a row of three from tablets up. */
+export function CutsRail({ cuts }: { cuts: Cut[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  function onScroll() {
+    const el = ref.current;
+    if (!el) return;
+    const card = el.firstElementChild as HTMLElement | null;
+    if (!card) return;
+    setActive(Math.min(cuts.length - 1, Math.round(el.scrollLeft / (card.offsetWidth + 16))));
+  }
+  return (
+    <>
+      <div
+        ref={ref}
+        onScroll={onScroll}
+        className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[10%] pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+      >
+        {cuts.map((c, i) => (
+          <CutCard key={c.title} cut={c} index={i} />
+        ))}
+      </div>
+      <div className="mt-5 flex items-center justify-center gap-2 sm:hidden" aria-hidden>
+        {cuts.map((c, i) => (
+          <span
+            key={c.title}
+            className={`h-1 rounded-full bg-white transition-all duration-500 ${i === active ? 'w-8' : 'w-2 opacity-30'}`}
+          />
+        ))}
+      </div>
+    </>
+  );
+}
+
+/** Phones only: call, directions and book always one thumb away once past the top. */
+export function MobileBar({ book }: { book: { label: string; to: string } }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > window.innerHeight * 0.6);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  const icon =
+    'grid size-12 shrink-0 place-items-center rounded-full border border-white/15 text-white active:scale-95 transition-transform';
+  const main =
+    'flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white text-[12px] font-semibold uppercase tracking-[0.16em] text-black active:scale-[0.98] transition-transform';
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.div
+          className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(12px,env(safe-area-inset-bottom))] md:hidden"
+          initial={{ y: '120%' }}
+          animate={{ y: 0 }}
+          exit={{ y: '120%' }}
+          transition={{ duration: 0.5, ease: EASE }}
+        >
+          <div className="flex items-center gap-2 rounded-full border border-white/10 bg-black/80 p-1.5 shadow-[0_10px_40px_rgba(0,0,0,0.6)] backdrop-blur-xl">
+            <a href={SHOP.phoneHref} aria-label={`Call ${SHOP.name}`} className={icon}>
+              <Phone className="size-[18px]" />
+            </a>
+            <a href={SHOP.mapsUrl} target="_blank" rel="noreferrer" aria-label="Directions" className={icon}>
+              <MapPin className="size-[18px]" />
+            </a>
+            {book.to.startsWith('/') ? (
+              <Link to={book.to} className={main}>
+                {book.label} <ArrowUpRight className="size-4" />
+              </Link>
+            ) : (
+              <a href={book.to} target="_blank" rel="noreferrer" className={main}>
+                {book.label} <ArrowUpRight className="size-4" />
+              </a>
+            )}
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

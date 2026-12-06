@@ -16,7 +16,7 @@ function Portrait({ barber }: { barber: Barber }) {
   }
   return (
     <motion.div
-      className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/10"
+      className="relative aspect-[5/4] overflow-hidden rounded-2xl border border-white/10 lg:aspect-[4/5]"
       initial={reduce ? false : { clipPath: 'inset(100% 0% 0% 0% round 16px)' }}
       animate={{ clipPath: 'inset(0% 0% 0% 0% round 16px)' }}
       transition={{ duration: 1.2, ease: EASE, delay: 0.3 }}
@@ -30,7 +30,7 @@ function Portrait({ barber }: { barber: Barber }) {
       <div className="grain" />
       <span
         aria-hidden
-        className="font-wordmark text-outline absolute inset-0 grid place-items-center text-[clamp(10rem,30vw,22rem)] font-bold uppercase leading-none"
+        className="font-wordmark text-outline absolute inset-0 grid place-items-center text-[clamp(9rem,42vw,22rem)] font-bold uppercase leading-none"
       >
         {barber.name.slice(0, barber.name.length > 2 ? 1 : 2)}
       </span>
@@ -43,9 +43,9 @@ function Portrait({ barber }: { barber: Barber }) {
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-2 py-6 sm:grid-cols-[180px_1fr] sm:gap-6">
+    <div className="grid gap-1.5 py-5 sm:grid-cols-[180px_1fr] sm:gap-6 sm:py-6">
       <dt className="text-[12px] uppercase tracking-[0.22em] text-white/40">{label}</dt>
-      <dd className="text-lg text-white">{children}</dd>
+      <dd className="text-base text-white sm:text-lg">{children}</dd>
     </div>
   );
 }
@@ -77,7 +77,7 @@ export function BarberPage({ barber }: { barber: Barber }) {
                 onView={false}
                 delay={0.3}
                 text={barber.name}
-                className="font-wordmark mt-6 text-[clamp(5rem,20vw,16rem)] font-bold uppercase leading-[0.85] text-white"
+                className="font-wordmark mt-6 text-[clamp(5.5rem,27vw,16rem)] font-bold uppercase leading-[0.85] text-white"
               />
               <Reveal delay={0.55}>
                 <a
@@ -89,13 +89,16 @@ export function BarberPage({ barber }: { barber: Barber }) {
                   @{barber.handle}
                 </a>
                 {barber.bio && <p className="mt-8 max-w-xl text-lg leading-relaxed text-white/70">{barber.bio}</p>}
-                <div className="mt-10 flex flex-wrap gap-3">
+                <div className="mt-8 lg:hidden">
+                  <Portrait barber={barber} />
+                </div>
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:mt-10">
                   <PillLink to={barber.bookingUrl}>Book with {barber.name}</PillLink>
                   <a
                     href={`https://www.instagram.com/${barber.handle}/`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-3 rounded-full border border-white/30 px-7 py-4 text-[13px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-white/10"
+                    className="inline-flex items-center justify-center gap-3 rounded-full border border-white/30 px-7 py-4 text-[13px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-white/10"
                   >
                     <Instagram className="size-4" /> See their work
                   </a>
@@ -103,7 +106,7 @@ export function BarberPage({ barber }: { barber: Barber }) {
               </Reveal>
 
               <Reveal delay={0.7} className="mt-auto">
-                <dl className="mt-14 divide-y divide-white/10 border-y border-white/10">
+                <dl className="mt-12 divide-y divide-white/10 border-y border-white/10">
                   {barber.specialties && barber.specialties.length > 0 && (
                     <Fact label="Specialties">
                       <span className="flex flex-wrap gap-2">
@@ -137,7 +140,7 @@ export function BarberPage({ barber }: { barber: Barber }) {
               </Reveal>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="hidden lg:col-span-5 lg:block">
               <div className="lg:sticky lg:top-28">
                 <Portrait barber={barber} />
               </div>
@@ -147,7 +150,7 @@ export function BarberPage({ barber }: { barber: Barber }) {
       </section>
 
       {/* Previous / next barber */}
-      <nav aria-label="More barbers" className="grid border-y border-white/10 sm:grid-cols-2">
+      <nav aria-label="More barbers" className="grid grid-cols-2 border-y border-white/10">
         {[
           { b: prev, label: 'Previous', Icon: ArrowLeft },
           { b: next, label: 'Next', Icon: ArrowRight }
@@ -155,24 +158,24 @@ export function BarberPage({ barber }: { barber: Barber }) {
           <Link
             key={label}
             to={barberPath(b)}
-            className={`group relative overflow-hidden px-5 py-12 sm:px-10 sm:py-16 ${k === 1 ? 'border-t border-white/10 sm:border-l sm:border-t-0 sm:text-right' : ''}`}
+            className={`group relative overflow-hidden px-5 py-9 active:bg-white/[0.06] sm:px-10 sm:py-16 ${k === 1 ? 'border-l border-white/10 text-right' : ''}`}
           >
             <span className="absolute inset-0 origin-bottom scale-y-0 bg-white transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100" />
             <span
-              className={`relative flex items-center gap-2 text-[12px] uppercase tracking-[0.22em] text-white/50 transition-colors duration-500 group-hover:text-black/60 ${k === 1 ? 'sm:justify-end' : ''}`}
+              className={`relative flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-white/50 transition-colors duration-500 group-hover:text-black/60 sm:text-[12px] ${k === 1 ? 'justify-end' : ''}`}
             >
               {k === 0 && <Icon className="size-4" />}
-              {label} barber
+              {label}<span className="hidden sm:inline"> barber</span>
               {k === 1 && <Icon className="size-4" />}
             </span>
-            <span className="font-wordmark relative mt-3 block text-5xl font-bold uppercase text-white transition-colors duration-500 group-hover:text-black sm:text-7xl">
+            <span className="font-wordmark relative mt-2 block truncate text-4xl font-bold uppercase text-white transition-colors duration-500 group-hover:text-black sm:mt-3 sm:text-7xl">
               {b.name}
             </span>
           </Link>
         ))}
       </nav>
 
-      <section className="px-5 py-24 sm:px-10 sm:py-32">
+      <section className="px-5 py-20 sm:px-10 sm:py-32">
         <div className="mx-auto max-w-[1440px]">
           <div className="flex items-end justify-between gap-6">
             <SplitWords
@@ -182,12 +185,12 @@ export function BarberPage({ barber }: { barber: Barber }) {
             />
             <Link
               to="/barbers"
-              className="link-line hidden items-center gap-2 pb-1 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/80 hover:text-white sm:inline-flex"
+              className="link-line inline-flex shrink-0 items-center gap-2 pb-1 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/80 hover:text-white"
             >
               See all <ArrowUpRight className="size-4" />
             </Link>
           </div>
-          <ul className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 xl:grid-cols-4">
+          <ul className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 xl:grid-cols-4">
             {others.map((b, k) => (
               <BarberCard key={b.handle} barber={b} index={k} />
             ))}
