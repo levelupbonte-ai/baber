@@ -115,24 +115,3 @@ export const CUTS: Cut[] = [
     poster: '/videos/all-natural-drop-taper.jpg'
   }
 ];
-
-export interface InstagramPost {
-  barber: string;
-  handle: string;
-  /** Post or reel code, as in instagram.com/p/<code>/. */
-  code: string;
-  type: 'p' | 'reel';
-}
-
-export const INSTAGRAM_POSTS: InstagramPost[] = [
-  { barber: 'JB Espiritu', handle: 'joboybarbering', code: 'DRPy7HkErrT', type: 'reel' },
-  { barber: 'Rich', handle: 'richh.blendz', code: 'DRBkoSIDmkm', type: 'p' },
-  { barber: 'Adrian', handle: 'kydrian2klean', code: 'DRBeLPmET5M', type: 'p' },
-  { barber: 'Chris Patino', handle: 'kingchriscutz', code: 'DQYBMFiCRIL', type: 'reel' },
-  { barber: 'CeesMoney', handle: 'ceeskuttz', code: 'DPKt3NjiTH9', type: 'reel' },
-  { barber: 'CeesMoney', handle: 'ceeskuttz', code: 'DOzf0Nbjw2V', type: 'reel' },
-  { barber: 'Chris Patino', handle: 'kingchriscutz', code: 'DKLH6SAyTUc', type: 'p' },
-  { barber: 'CeesMoney', handle: 'ceeskuttz', code: 'DJ5jS8pxBfL', type: 'reel' },
-  { barber: 'CeesMoney', handle: 'ceeskuttz', code: 'DJNabr8Sa8y', type: 'reel' },
-  { barber: 'Adrian', handle: 'kydrian2klean', code: 'DGqxjPNy4dZ', type: 'p' }
-];

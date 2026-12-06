@@ -4,7 +4,7 @@ import { EssntlLogo } from './components/EssntlLogo';
 import { Header } from './components/Header';
 import { LevelUpBuiltBy } from './components/LevelUpBuiltBy';
 import { Reveal } from './components/Reveal';
-import { BARBERS, CUTS, INSTAGRAM_POSTS, SHOP, shopStatus } from './data/shop';
+import { BARBERS, CUTS, SHOP, shopStatus } from './data/shop';
 
 const MARQUEE = ['Walk-ins always welcome', `${BARBERS.length} barbers`, 'Open 7 days', 'El Cajon Blvd', 'San Diego'];
 
@@ -305,56 +305,6 @@ function Cuts() {
   );
 }
 
-function InstagramFeed() {
-  return (
-    <section id="instagram" className="scroll-mt-[72px] border-t border-white/10 py-24 sm:py-32">
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
-        <Reveal>
-          <SectionLabel index="04">On Instagram</SectionLabel>
-          <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <h2 className="font-wordmark text-[clamp(3rem,8vw,7rem)] font-bold uppercase leading-[0.88] text-white">
-              Straight from
-              <br />
-              the feed.
-            </h2>
-            <a
-              href={`https://www.instagram.com/${SHOP.instagram}/`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex w-max items-center gap-2.5 rounded-full border border-white/25 px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.16em] text-white hover:bg-white/10"
-            >
-              <Instagram className="size-4" /> Follow @{SHOP.instagram}
-            </a>
-          </div>
-        </Reveal>
-      </div>
-      <div className="mt-12 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-4 sm:scroll-px-10 sm:px-10">
-        {INSTAGRAM_POSTS.map((post) => (
-          <article key={post.code} className="w-[300px] shrink-0 snap-start sm:w-[328px]">
-            <div className="h-[540px] overflow-hidden rounded-2xl border border-white/10 bg-white">
-              <iframe
-                src={`https://www.instagram.com/${post.type}/${post.code}/embed/`}
-                title={`${post.barber} (@${post.handle}) on Instagram`}
-                loading="lazy"
-                allowFullScreen
-                className="size-full border-0"
-              />
-            </div>
-            <a
-              href={`https://www.instagram.com/${post.handle}/`}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-3 flex items-center justify-between text-sm text-white/60 hover:text-white"
-            >
-              <span className="text-white">{post.barber}</span>@{post.handle}
-            </a>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function Visit({ status }: { status: { open: boolean; label: string } }) {
   const today = new Intl.DateTimeFormat('en-US', { timeZone: SHOP.timeZone, weekday: 'short' }).format(new Date());
   const todayIdx = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(today);
@@ -364,7 +314,7 @@ function Visit({ status }: { status: { open: boolean; label: string } }) {
     <section id="visit" className="scroll-mt-[72px] border-t border-white/10 px-5 py-24 sm:px-10 sm:py-32">
       <div className="mx-auto grid max-w-[1440px] gap-14 lg:grid-cols-2">
         <Reveal>
-          <SectionLabel index="05">Visit</SectionLabel>
+          <SectionLabel index="04">Visit</SectionLabel>
           <h2 className="font-wordmark mt-6 text-[clamp(3rem,8vw,7rem)] font-bold uppercase leading-[0.88] text-white">
             {SHOP.street}
           </h2>
@@ -468,7 +418,6 @@ export default function App() {
         <Barbers />
         <Cuts />
         <TheShop />
-        <InstagramFeed />
         <Visit status={status} />
       </main>
       <Footer />
