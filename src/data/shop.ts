@@ -8,6 +8,24 @@ export interface Barber {
   handle: string;
   bookingUrl: string;
   platform: 'Booksy' | 'Square';
+  /* Filled in once the shop sends each barber's details. Left empty, the page hides them. */
+  photo?: string;
+  bio?: string;
+  specialties?: string[];
+  /** e.g. "Tuesday – Saturday" */
+  days?: string;
+  languages?: string[];
+  /** e.g. "8 years" */
+  experience?: string;
+}
+
+/** The address of a barber's page: /barbers/<slug>. */
+export function barberSlug(b: Barber) {
+  return b.handle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+export function barberPath(b: Barber) {
+  return `/barbers/${barberSlug(b)}`;
 }
 
 /** Opening hours, by day of the week (0 = Sunday), in 24h "HH:MM". */
