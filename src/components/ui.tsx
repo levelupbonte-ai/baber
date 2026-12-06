@@ -33,13 +33,6 @@ export function SectionLabel({ index, children }: { index: string; children: str
   return (
     <p className="flex items-center gap-4 text-[12px] uppercase tracking-[0.3em] text-white/50">
       <span className="text-white">{index}</span>
-      <motion.span
-        className="h-px w-10 origin-left bg-white/30"
-        initial={{ scaleX: 0 }}
-        whileInView={{ scaleX: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-      />
       {children}
     </p>
   );
