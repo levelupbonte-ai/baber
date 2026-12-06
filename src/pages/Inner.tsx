@@ -1,5 +1,5 @@
 import { Instagram, MapPin, Phone } from 'lucide-react';
-import { ParallaxImage } from '../components/anim';
+import { ParallaxImage, SplitWords } from '../components/anim';
 import { Reveal } from '../components/Reveal';
 import { CutsRail, Marquee, PageHero, SectionLabel, StatusPill, useShopStatus } from '../components/ui';
 import { CUTS, SHOP } from '../data/shop';
@@ -16,6 +16,28 @@ export function CutsPage() {
       <section className="px-5 pb-24 sm:px-10 sm:pb-32">
         <div className="mx-auto max-w-[1440px]">
           <CutsRail cuts={CUTS} />
+        </div>
+      </section>
+      <section className="px-5 pb-8 sm:px-10">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-10 lg:grid-cols-12">
+          <ParallaxImage
+            src={SHOP.photos.colorFade}
+            alt="Fresh fade with green color on top, done at ESSNTL BARBERS"
+            className="aspect-[4/5] lg:col-span-5"
+          />
+          <div className="lg:col-span-6 lg:col-start-7">
+            <SectionLabel index="→">Your idea</SectionLabel>
+            <SplitWords
+              as="h2"
+              text={'Bring a picture.\nLeave with\nthe cut.'}
+              className="font-wordmark mt-6 text-[clamp(2.8rem,7vw,6rem)] font-bold uppercase leading-[0.9] text-white"
+            />
+            <Reveal delay={0.2}>
+              <p className="mt-5 max-w-md text-white/60">
+                Fades, tapers, texture, color. Show your barber what you want and they take it from there.
+              </p>
+            </Reveal>
+          </div>
         </div>
       </section>
     </>
@@ -42,7 +64,7 @@ export function ShopPage() {
           <ParallaxImage src={SHOP.photos.stations} alt="Barber stations inside ESSNTL BARBERS" className="aspect-[4/5] sm:aspect-[21/9]" />
           <div className="mt-4 grid gap-4 sm:grid-cols-12">
             <ParallaxImage src={SHOP.photos.shelf} alt="Collector shelf by the window" className="aspect-[4/5] sm:col-span-5" />
-            <ParallaxImage src={SHOP.photos.lounge} alt="Lounge and waiting area" className="aspect-[4/3] self-end sm:col-span-7" />
+            <ParallaxImage src={SHOP.photos.shopReal} alt="Inside ESSNTL BARBERS: chairs, lounge and TV" className="aspect-square self-end sm:col-span-7 sm:aspect-[4/3]" />
           </div>
         </div>
       </section>

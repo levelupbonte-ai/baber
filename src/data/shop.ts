@@ -1,4 +1,6 @@
-import lounge from '../assets/photos/lounge.webp';
+import colorFade from '../assets/photos/color-fade.webp';
+import crew from '../assets/photos/crew.webp';
+import shopReal from '../assets/photos/shop-real.webp';
 import shelf from '../assets/photos/shelf.webp';
 import stations from '../assets/photos/stations.webp';
 
@@ -53,7 +55,8 @@ export const SHOP = {
     { days: 'Tuesday – Saturday', time: '10 AM – 9 PM' },
     { days: 'Sunday & Monday', time: '10 AM – 6 PM' }
   ],
-  photos: { stations, shelf, lounge }
+  /** shopReal, crew and colorFade are real photos from the shop; stations and shelf are renders. */
+  photos: { stations, shelf, shopReal, crew, colorFade }
 } as const;
 
 export const BARBERS: Barber[] = [
@@ -131,5 +134,26 @@ export const CUTS: Cut[] = [
     technique: 'No enhancements · textured fringe crop · precision razor hairline',
     video: '/videos/all-natural-drop-taper.mp4',
     poster: '/videos/all-natural-drop-taper.jpg'
+  },
+  {
+    title: 'Organic Textured Crop',
+    category: 'Low taper',
+    technique: 'Natural texture on top · low taper · clean edge-up',
+    video: '/videos/organic-textured-crop.mp4',
+    poster: '/videos/organic-textured-crop.jpg'
+  },
+  {
+    title: 'Textured Back Taper',
+    category: 'Taper & texture',
+    technique: 'Messy top · tapered neckline · shaped from the back',
+    video: '/videos/textured-back-taper.mp4',
+    poster: '/videos/textured-back-taper.jpg'
+  },
+  {
+    title: 'Curly Top Taper',
+    category: 'Curls',
+    technique: 'Full curls on top · low taper · defined line',
+    video: '/videos/curly-top-taper.mp4',
+    poster: '/videos/curly-top-taper.jpg'
   }
 ];

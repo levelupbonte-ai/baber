@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ParallaxImage, SplitWords } from '../components/anim';
 import { Reveal } from '../components/Reveal';
 import { BarberCard, CutsRail, Marquee, PillLink, SectionLabel, StatusPill, useShopStatus } from '../components/ui';
@@ -8,6 +8,30 @@ import { BARBERS, CUTS, SHOP } from '../data/shop';
 import { Link } from '../lib/router';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+const HERO_CUT = CUTS[5];
+
+function HeroVideo() {
+  const [phone, setPhone] = useState(false);
+  const [still, setStill] = useState(true);
+  useEffect(() => {
+    setPhone(window.matchMedia('(max-width: 767px)').matches);
+    setStill(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }, []);
+  if (!phone) return null;
+  return (
+    <video
+      src={still ? undefined : HERO_CUT.video}
+      poster={HERO_CUT.poster}
+      autoPlay={!still}
+      muted
+      loop
+      playsInline
+      aria-hidden
+      className="size-full object-cover md:hidden"
+    />
+  );
+}
 
 function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -34,9 +58,11 @@ function Hero() {
         <img
           src={SHOP.photos.stations}
           alt="Barber stations inside ESSNTL BARBERS"
-          className="hero-zoom size-full object-cover"
+          className="hero-zoom hidden size-full object-cover md:block"
           fetchPriority="high"
         />
+        {/* Phones: a real cut from the shop, filmed upright, fills the screen */}
+        <HeroVideo />
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/30" />
       <div className="grain" />
@@ -143,7 +169,7 @@ function CutsTeaser() {
           </Reveal>
         </div>
         <div className="mt-12">
-          <CutsRail cuts={CUTS} />
+          <CutsRail cuts={CUTS.slice(0, 3)} />
         </div>
       </div>
     </section>
@@ -154,7 +180,7 @@ function ShopTeaser() {
   return (
     <section className="px-5 pb-24 sm:px-10 sm:pb-32">
       <div className="mx-auto grid max-w-[1440px] items-end gap-10 lg:grid-cols-12">
-        <ParallaxImage src={SHOP.photos.lounge} alt="Lounge and waiting area" className="aspect-[4/3] lg:col-span-7" />
+        <ParallaxImage src={SHOP.photos.shopReal} alt="Inside ESSNTL BARBERS: chairs, lounge and TV" className="aspect-square sm:aspect-[4/3] lg:col-span-7" />
         <div className="lg:col-span-5">
           <SectionLabel index="03">The shop</SectionLabel>
           <SplitWords
