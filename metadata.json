@@ -1,0 +1,6 @@
+{
+  "name": "ESSNTL BARBERS",
+  "description": "ESSNTL BARBERS — 5969 El Cajon Blvd, San Diego, CA 92115. Book with one of our skilled barbers today. Walk-ins are always welcome.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
