@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Calendar, Check, Clock, ExternalLink, MapPin, X } from 'lucide-react';
+import { ArrowLeft, Calendar, Check, Clock, ExternalLink, MapPin } from 'lucide-react';
 import {
   AVAILABLE_TIME_SLOTS,
   BARBER_SERVICES,
+  INSTAGRAM_SHOWCASE,
   SHOP_INFO,
   type Barber,
 } from '../data/barbers';
@@ -12,21 +13,25 @@ import {
   type BookingRecord,
 } from '../utils/bookingLogic';
 
-interface BookingModalProps {
-  barber: Barber | null;
-  onClose: () => void;
+interface BookingViewProps {
+  barber: Barber;
+  defaultServiceId?: string | null;
+  onBack: () => void;
   onBookingConfirmed: (record: BookingRecord) => void;
   onViewAppointments: () => void;
 }
 
-export function BookingModal({
+export function BookingView({
   barber,
-  onClose,
+  defaultServiceId,
+  onBack,
   onBookingConfirmed,
   onViewAppointments,
-}: BookingModalProps) {
+}: BookingViewProps) {
   const dates = useMemo(() => getNextSevenDates(), []);
-  const [serviceId, setServiceId] = useState(BARBER_SERVICES[0].id);
+  const [serviceId, setServiceId] = useState(
+    defaultServiceId ?? BARBER_SERVICES[0].id,
+  );
   const [date, setDate] = useState(dates[0]?.iso ?? '');
   const [timeSlot, setTimeSlot] = useState(AVAILABLE_TIME_SLOTS[2]);
   const [clientName, setClientName] = useState('');
@@ -39,8 +44,7 @@ export function BookingModal({
   );
 
   useEffect(() => {
-    if (!barber) return;
-    setServiceId(BARBER_SERVICES[0].id);
+    setServiceId(defaultServiceId ?? BARBER_SERVICES[0].id);
     setDate(dates[0]?.iso ?? '');
     setTimeSlot(AVAILABLE_TIME_SLOTS[2]);
     setClientName('');
@@ -49,20 +53,7 @@ export function BookingModal({
     setNotes('');
     setErrors({});
     setConfirmedRecord(null);
-  }, [barber?.id, dates]);
-
-  useEffect(() => {
-    if (!barber) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [barber, onClose]);
-
-  if (!barber) return null;
+  }, [barber.id, defaultServiceId, dates]);
 
   const selectedService =
     BARBER_SERVICES.find((s) => s.id === serviceId) ?? BARBER_SERVICES[0];
@@ -105,126 +96,119 @@ export function BookingModal({
     setErrors({});
     setConfirmedRecord(newRecord);
     onBookingConfirmed(newRecord);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="booking-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-[2px] p-4 sm:p-6 overflow-y-auto"
-      onClick={onClose}
-    >
-      <div
-        className="w-full max-w-[640px] max-h-[90vh] overflow-y-auto bg-black border border-white/15 text-white"
-        onClick={(e) => e.stopPropagation()}
+    <section className="mx-auto max-w-[1140px] px-5 sm:px-10 py-12 sm:py-16">
+      <button
+        type="button"
+        onClick={onBack}
+        className="inline-flex items-center gap-2 text-[12px] tracking-[0.1em] uppercase text-white/60 hover:text-white transition-colors cursor-pointer mb-8"
       >
-        {/* Modal Header */}
-        <div className="flex items-start justify-between gap-4 px-6 sm:px-8 py-6 border-b border-white/10">
-          <div>
-            <p className="text-[11px] tracking-[0.14em] text-white/50 uppercase">
-              ESSNTL Barbers · {barber.platform} Booking
-            </p>
-            <h2
-              id="booking-modal-title"
-              className="mt-1 font-heading text-[22px] sm:text-[26px] font-normal tracking-[0.04em] text-white"
-            >
-              {barber.displayLabel}
-            </h2>
-            <p className="mt-1.5 text-[13.5px] text-white/65">
-              {barber.specialty}
-            </p>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-white/50">
-              <span>{barber.availability}</span>
-              <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5" strokeWidth={1.5} />
-                5969 El Cajon Blvd, San Diego
-              </span>
-            </div>
-          </div>
+        <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
+        Back to Barbers
+      </button>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close booking dialog"
-            className="inline-flex items-center justify-center w-10 h-10 -mr-2 -mt-1 text-white/70 hover:text-white transition-colors cursor-pointer shrink-0"
-          >
-            <X className="w-5 h-5" strokeWidth={1.5} />
-          </button>
+      {/* Full-Page Header */}
+      <div className="border-b border-white/15 pb-8 mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <p className="text-[11px] tracking-[0.14em] text-white/50 uppercase">
+            ESSNTL Barbers · {barber.platform} Booking
+          </p>
+          <h1 className="mt-2 font-heading text-[32px] sm:text-[42px] font-normal tracking-[0.04em] text-white">
+            {barber.displayLabel}
+          </h1>
+          <p className="mt-2 text-[14.5px] text-white/70">{barber.specialty}</p>
         </div>
 
-        {confirmedRecord ? (
-          <div className="px-6 sm:px-8 py-8 space-y-6">
-            <div className="border border-white/15 bg-neutral-950 p-6">
-              <div className="flex items-center gap-3 text-white">
-                <span className="w-8 h-8 bg-white text-black inline-flex items-center justify-center shrink-0">
-                  <Check className="w-4 h-4" strokeWidth={2} />
-                </span>
-                <div>
-                  <h3 className="font-heading text-[18px] tracking-[0.04em]">
-                    Appointment Confirmed
-                  </h3>
-                  <p className="text-[12.5px] text-white/60 tabular-nums">
-                    Reference {confirmedRecord.id}
-                  </p>
-                </div>
-              </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] text-white/55">
+          <span>{barber.availability}</span>
+          <span aria-hidden="true">·</span>
+          <span className="inline-flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5" strokeWidth={1.5} />
+            5969 El Cajon Blvd, San Diego
+          </span>
+        </div>
+      </div>
 
-              <dl className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13.5px] border-t border-white/10 pt-5">
-                <div>
-                  <dt className="text-white/50 text-[12px]">Barber</dt>
-                  <dd className="text-white mt-0.5">{confirmedRecord.barberLabel}</dd>
-                </div>
-                <div>
-                  <dt className="text-white/50 text-[12px]">Service</dt>
-                  <dd className="text-white mt-0.5 tabular-nums">
-                    {confirmedRecord.serviceName} (${confirmedRecord.price})
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-white/50 text-[12px]">Date & Time</dt>
-                  <dd className="text-white mt-0.5 tabular-nums">
-                    {confirmedRecord.date} at {confirmedRecord.timeSlot}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-white/50 text-[12px]">Client</dt>
-                  <dd className="text-white mt-0.5">
-                    {confirmedRecord.clientName}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onViewAppointments();
-                }}
-                className="bg-white text-black px-6 py-3 text-[13.5px] tracking-[0.08em] uppercase hover:bg-white/90 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                View My Appointments
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="border border-white/25 text-white px-6 py-3 text-[13.5px] tracking-[0.08em] uppercase hover:border-white transition-colors cursor-pointer whitespace-nowrap"
-              >
-                Done
-              </button>
+      {confirmedRecord ? (
+        <div className="max-w-[680px] border border-white/15 bg-neutral-950 p-8 sm:p-10 space-y-8">
+          <div className="flex items-center gap-4 text-white">
+            <span className="w-10 h-10 bg-white text-black inline-flex items-center justify-center shrink-0">
+              <Check className="w-5 h-5" strokeWidth={2} />
+            </span>
+            <div>
+              <h2 className="font-heading text-[24px] tracking-[0.04em]">
+                Appointment Confirmed
+              </h2>
+              <p className="text-[13px] text-white/60 tabular-nums">
+                Reference {confirmedRecord.id}
+              </p>
             </div>
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} noValidate className="px-6 sm:px-8 py-6 space-y-6">
-            {/* Step 1: Service */}
+
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-[14px] border-t border-white/10 pt-6">
+            <div>
+              <dt className="text-white/50 text-[12px] uppercase tracking-[0.08em]">
+                Barber
+              </dt>
+              <dd className="text-white mt-1">{confirmedRecord.barberLabel}</dd>
+            </div>
+            <div>
+              <dt className="text-white/50 text-[12px] uppercase tracking-[0.08em]">
+                Service
+              </dt>
+              <dd className="text-white mt-1 tabular-nums">
+                {confirmedRecord.serviceName} (${confirmedRecord.price})
+              </dd>
+            </div>
+            <div>
+              <dt className="text-white/50 text-[12px] uppercase tracking-[0.08em]">
+                Date &amp; Time
+              </dt>
+              <dd className="text-white mt-1 tabular-nums">
+                {confirmedRecord.date} at {confirmedRecord.timeSlot}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-white/50 text-[12px] uppercase tracking-[0.08em]">
+                Client
+              </dt>
+              <dd className="text-white mt-1">{confirmedRecord.clientName}</dd>
+            </div>
+          </dl>
+
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onViewAppointments}
+              className="bg-white text-black px-7 py-3.5 text-[13px] tracking-[0.08em] uppercase hover:bg-white/90 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              View My Appointments
+            </button>
+            <button
+              type="button"
+              onClick={onBack}
+              className="border border-white/25 text-white px-7 py-3.5 text-[13px] tracking-[0.08em] uppercase hover:border-white transition-colors cursor-pointer whitespace-nowrap"
+            >
+              Back to Home
+            </button>
+          </div>
+        </div>
+      ) : (
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"
+        >
+          {/* Left Form Steps */}
+          <div className="lg:col-span-8 space-y-8">
             <fieldset className="space-y-3">
               <legend className="text-[12px] tracking-[0.1em] uppercase text-white/60">
                 1. Select Service
               </legend>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {BARBER_SERVICES.map((service) => {
                   const selected = service.id === serviceId;
                   return (
@@ -232,21 +216,21 @@ export function BookingModal({
                       key={service.id}
                       type="button"
                       onClick={() => setServiceId(service.id)}
-                      className={`p-3.5 text-left border transition-colors cursor-pointer ${
+                      className={`p-4 text-left border transition-colors cursor-pointer ${
                         selected
                           ? 'border-white bg-white/[0.08]'
                           : 'border-white/15 hover:border-white/40 bg-black'
                       }`}
                     >
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-[14px] font-medium text-white">
+                        <span className="text-[14.5px] font-medium text-white">
                           {service.name}
                         </span>
-                        <span className="text-[13.5px] text-white tabular-nums shrink-0">
+                        <span className="text-[14px] text-white tabular-nums shrink-0">
                           ${service.price}
                         </span>
                       </div>
-                      <p className="mt-1 text-[12px] text-white/55 tabular-nums">
+                      <p className="mt-1.5 text-[12.5px] text-white/55 tabular-nums leading-relaxed">
                         {service.durationMinutes} min · {service.description}
                       </p>
                     </button>
@@ -258,7 +242,6 @@ export function BookingModal({
               )}
             </fieldset>
 
-            {/* Step 2: Date */}
             <fieldset className="space-y-3">
               <legend className="flex items-center gap-1.5 text-[12px] tracking-[0.1em] uppercase text-white/60">
                 <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -272,7 +255,7 @@ export function BookingModal({
                       key={item.iso}
                       type="button"
                       onClick={() => setDate(item.iso)}
-                      className={`py-2.5 px-2 text-center border transition-colors cursor-pointer ${
+                      className={`py-3 px-2 text-center border transition-colors cursor-pointer ${
                         selected
                           ? 'border-white bg-white text-black'
                           : 'border-white/15 text-white/80 hover:border-white/45'
@@ -293,13 +276,12 @@ export function BookingModal({
               )}
             </fieldset>
 
-            {/* Step 3: Time Slot */}
             <fieldset className="space-y-3">
               <legend className="flex items-center gap-1.5 text-[12px] tracking-[0.1em] uppercase text-white/60">
                 <Clock className="w-3.5 h-3.5" strokeWidth={1.5} />
                 3. Select Time
               </legend>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {AVAILABLE_TIME_SLOTS.map((slot) => {
                   const selected = slot === timeSlot;
                   return (
@@ -307,7 +289,7 @@ export function BookingModal({
                       key={slot}
                       type="button"
                       onClick={() => setTimeSlot(slot)}
-                      className={`py-2.5 px-3 text-[13px] border transition-colors cursor-pointer tabular-nums whitespace-nowrap ${
+                      className={`py-3 px-3 text-[13px] border transition-colors cursor-pointer tabular-nums whitespace-nowrap ${
                         selected
                           ? 'border-white bg-white text-black font-medium'
                           : 'border-white/15 text-white/80 hover:border-white/45'
@@ -323,12 +305,11 @@ export function BookingModal({
               )}
             </fieldset>
 
-            {/* Step 4: Client Details */}
             <fieldset className="space-y-3">
               <legend className="text-[12px] tracking-[0.1em] uppercase text-white/60">
                 4. Your Information
               </legend>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="booking-name"
@@ -407,43 +388,111 @@ export function BookingModal({
                     type="text"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="e.g. Mid skin fade, keep length on top"
+                    placeholder="e.g. Natural mid taper, keep length on top"
                     className="w-full h-11 bg-black border border-white/25 focus:border-white px-3.5 text-[14px] text-white placeholder:text-white/35"
                   />
                 </div>
               </div>
             </fieldset>
+          </div>
 
-            {/* Footer Actions */}
-            <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="text-[13px] text-white/70 tabular-nums">
-                <span className="text-white font-medium">
-                  ${selectedService.price}
-                </span>{' '}
-                · Pay in shop at {SHOP_INFO.brand}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={barber.bookingUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 border border-white/25 px-4 py-3 text-[12.5px] tracking-[0.06em] text-white/80 hover:text-white hover:border-white transition-colors whitespace-nowrap"
-                >
-                  Open {barber.platform}
-                  <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
-                </a>
-                <button
-                  type="submit"
-                  className="bg-white text-black px-6 py-3 text-[13px] font-medium tracking-[0.08em] uppercase hover:bg-white/90 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  Confirm Appointment
-                </button>
-              </div>
+          {/* Right Summary Sidebar */}
+          <aside className="lg:col-span-4 border border-white/15 bg-neutral-950 p-6 sm:p-7 space-y-6">
+            <div>
+              <p className="text-[11px] tracking-[0.14em] uppercase text-white/50">
+                Booking Summary
+              </p>
+              <h2 className="mt-2 font-heading text-[20px] text-white">
+                {selectedService.name}
+              </h2>
             </div>
-          </form>
-        )}
-      </div>
-    </div>
+
+            <dl className="space-y-3 text-[13.5px] border-y border-white/10 py-5">
+              <div className="flex justify-between gap-4">
+                <dt className="text-white/55">Barber</dt>
+                <dd className="text-white text-right">{barber.name}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-white/55">Date</dt>
+                <dd className="text-white tabular-nums text-right">{date}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-white/55">Time</dt>
+                <dd className="text-white tabular-nums text-right">{timeSlot}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-white/55">Duration</dt>
+                <dd className="text-white tabular-nums text-right">
+                  {selectedService.durationMinutes} min
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4 pt-2 border-t border-white/10">
+                <dt className="text-white/75 font-medium">Total</dt>
+                <dd className="text-white font-medium tabular-nums">
+                  ${selectedService.price}.00
+                </dd>
+              </div>
+            </dl>
+
+            <div className="space-y-3">
+              <button
+                type="submit"
+                className="w-full bg-white text-black py-3.5 px-6 text-[13px] font-medium tracking-[0.08em] uppercase hover:bg-white/90 transition-colors cursor-pointer"
+              >
+                Confirm Appointment
+              </button>
+
+              <a
+                href={barber.bookingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-1.5 border border-white/25 py-3 px-4 text-[12.5px] tracking-[0.06em] text-white/80 hover:text-white hover:border-white transition-colors"
+              >
+                Open {barber.platform}
+                <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
+              </a>
+            </div>
+
+            <p className="text-[12px] text-white/45 text-center">
+              Pay in shop at {SHOP_INFO.brand} · 5969 El Cajon Blvd
+            </p>
+          </aside>
+        </form>
+      )}
+
+      {/* Barber's Featured Instagram Work (when available) */}
+      {(() => {
+        const barberPosts = INSTAGRAM_SHOWCASE.filter(
+          (item) => item.barberId === barber.id,
+        );
+        if (barberPosts.length === 0) return null;
+        return (
+          <div className="mt-16 pt-12 border-t border-white/10">
+            <p className="text-[11px] tracking-[0.14em] uppercase text-white/50">
+              Recent Work · {barber.handle}
+            </p>
+            <h2 className="mt-2 font-heading text-[24px] font-normal tracking-[0.04em] text-white mb-6">
+              Cuts by {barber.name}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {barberPosts.map((post) => (
+                <div
+                  key={post.id}
+                  className="border border-white/15 bg-white h-[560px] overflow-hidden"
+                >
+                  <iframe
+                    src={post.embedUrl}
+                    title={`${barber.name} (${barber.handle}) Instagram ${post.type}`}
+                    loading="lazy"
+                    allowFullScreen
+                    className="w-full h-full border-0"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
+    </section>
   );
 }

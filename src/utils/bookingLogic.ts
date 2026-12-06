@@ -183,3 +183,108 @@ export function getNextSevenDates(baseDate = new Date()): Array<{
 
   return result;
 }
+
+export type BarberSpecialtyFilter =
+  | 'All'
+  | 'Fades'
+  | 'Tapers'
+  | 'Scissors'
+  | 'Beard';
+
+export function filterBarbersBySpecialty(
+  barbers: Barber[],
+  specialty: BarberSpecialtyFilter,
+): Barber[] {
+  if (specialty === 'All') {
+    return barbers;
+  }
+  const keywordMap: Record<Exclude<BarberSpecialtyFilter, 'All'>, string[]> = {
+    Fades: ['fade'],
+    Tapers: ['taper'],
+    Scissors: ['scissor', 'shear', 'crop', 'mullet'],
+    Beard: ['beard', 'shave', 'razor', 'lineup'],
+  };
+  const keywords = keywordMap[specialty];
+  return barbers.filter((barber) => {
+    const text = barber.specialty.toLowerCase();
+    return keywords.some((kw) => text.includes(kw));
+  });
+}
+
+export function getBookedSlotsForBarberDate(
+  appointments: BookingRecord[],
+  barberId: string,
+  date: string,
+): string[] {
+  return appointments
+    .filter(
+      (item) =>
+        item.status === 'Confirmed' &&
+        item.barberId === barberId &&
+        item.date === date,
+    )
+    .map((item) => item.timeSlot);
+}
+
+export function getNextAvailableSlot(
+  appointments: BookingRecord[],
+  barberId: string,
+  timeSlots: string[],
+  dates = getNextSevenDates(),
+): { date: string; weekday: string; timeSlot: string } | null {
+  for (const day of dates) {
+    const booked = new Set(
+      getBookedSlotsForBarberDate(appointments, barberId, day.iso),
+    );
+    const openSlot = timeSlots.find((slot) => !booked.has(slot));
+    if (openSlot) {
+      return {
+        date: day.iso,
+        weekday: day.weekday,
+        timeSlot: openSlot,
+      };
+    }
+  }
+  return null;
+}
+
+export function buildCalendarInviteUrl(
+  record: BookingRecord,
+  durationMinutes = 45,
+): string {
+  const [year, month, day] = record.date.split('-').map(Number);
+  const match = record.timeSlot.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  let hours = match ? Number(match[1]) : 10;
+  const minutes = match ? Number(match[2]) : 0;
+  const meridiem = match ? match[3].toUpperCase() : 'AM';
+  if (meridiem === 'PM' && hours !== 12) hours += 12;
+  if (meridiem === 'AM' && hours === 12) hours = 0;
+
+  const start = new Date(year, month - 1, day, hours, minutes, 0);
+  const end = new Date(start.getTime() + durationMinutes * 60_000);
+
+  const fmt = (d: Date) =>
+    `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(
+      d.getDate(),
+    ).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}${String(
+      d.getMinutes(),
+    ).padStart(2, '0')}00`;
+
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//ESSNTL BARBERS//Direct Studio Booking//EN',
+    'BEGIN:VEVENT',
+    `UID:${record.id}@essntlbarbers.com`,
+    `DTSTART:${fmt(start)}`,
+    `DTEND:${fmt(end)}`,
+    `SUMMARY:${record.serviceName} with ${record.barberLabel}`,
+    'LOCATION:5969 El Cajon Blvd, San Diego, CA 92115',
+    `DESCRIPTION:ESSNTL Barbers Direct Reservation (${record.id}) — $${record.price} due in shop.`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+
+  return `data:text/calendar;charset=utf-8,${encodeURIComponent(lines)}`;
+}
+

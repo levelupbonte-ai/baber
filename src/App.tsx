@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react';
 import { AccountView } from './components/AccountView';
-import { BookingModal } from './components/BookingModal';
+import { BarberRoster } from './components/BarberRoster';
+import { BookingView } from './components/BookingView';
 import { CartView } from './components/CartView';
 import { CollectionView } from './components/CollectionView';
 import { Footer } from './components/Footer';
+import { HairstylesShowcase } from './components/HairstylesShowcase';
 import { Header, type AppView } from './components/Header';
 import { HeroSplitBanner } from './components/HeroSplitBanner';
-import { InstagramModal } from './components/InstagramModal';
+import { InstagramFeedSection } from './components/InstagramFeedSection';
 import { LoungeBanner } from './components/LoungeBanner';
 import { MobileMenuDrawer } from './components/MobileMenuDrawer';
-import { SearchOverlay } from './components/SearchOverlay';
-import type { Barber, ShopProduct } from './data/barbers';
+import { SearchView } from './components/SearchView';
+import { StudioView } from './components/StudioView';
+import { StyleDetailView } from './components/StyleDetailView';
+import type { Barber, HairstyleReel, ShopProduct } from './data/barbers';
 import {
   calculateCartTotals,
   type BookingRecord,
@@ -35,9 +39,12 @@ function readStorage<T>(key: string, fallback: T): T {
 export default function App() {
   const [currentView, setCurrentView] = useState<AppView>('home');
   const [selectedBarber, setSelectedBarber] = useState<Barber | null>(null);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [selectedReel, setSelectedReel] = useState<HairstyleReel | null>(null);
+  const [preferredStyle, setPreferredStyle] = useState<{
+    serviceId: string;
+    title: string;
+  } | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isInstagramOpen, setIsInstagramOpen] = useState(false);
 
   const [appointments, setAppointments] = useState<BookingRecord[]>(() =>
     readStorage<BookingRecord[]>(STORAGE_KEYS.appointments, []),
@@ -87,6 +94,16 @@ export default function App() {
   const handleNavigate = (view: AppView) => {
     setCurrentView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenBarberBooking = (barber: Barber) => {
+    setSelectedBarber(barber);
+    handleNavigate('booking');
+  };
+
+  const handleOpenStyleDetail = (reel: HairstyleReel) => {
+    setSelectedReel(reel);
+    handleNavigate('style-detail');
   };
 
   const handleBookingConfirmed = (record: BookingRecord) => {
@@ -157,7 +174,7 @@ export default function App() {
         cartCount={cartCount}
         appointmentCount={confirmedAppointmentCount}
         onNavigate={handleNavigate}
-        onOpenSearch={() => setIsSearchOpen(true)}
+        onOpenSearch={() => handleNavigate('search')}
         onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
       />
 
@@ -165,10 +182,75 @@ export default function App() {
         {currentView === 'home' && (
           <>
             <HeroSplitBanner
-              onOpenInstagram={() => setIsInstagramOpen(true)}
+              onShowBarbers={() => {
+                document
+                  .getElementById('barbers-roster')
+                  ?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              onShowStyles={() => {
+                document
+                  .getElementById('hairstyles')
+                  ?.scrollIntoView({ behavior: 'smooth' });
+              }}
             />
-            <LoungeBanner />
+            <BarberRoster
+              selectedServiceName={preferredStyle?.title ?? null}
+              onSelectBarber={handleOpenBarberBooking}
+            />
+            <HairstylesShowcase
+              onSelectReel={handleOpenStyleDetail}
+              onBookStyle={(serviceId, styleTitle) => {
+                setPreferredStyle({ serviceId, title: styleTitle });
+                document
+                  .getElementById('barbers-roster')
+                  ?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            />
+            <InstagramFeedSection onSelectBarber={handleOpenBarberBooking} />
+            <LoungeBanner
+              onBookNow={() => {
+                document
+                  .getElementById('barbers-roster')
+                  ?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              onOpenShop={() => handleNavigate('collection')}
+            />
           </>
+        )}
+
+        {currentView === 'booking' && selectedBarber && (
+          <BookingView
+            barber={selectedBarber}
+            defaultServiceId={preferredStyle?.serviceId ?? null}
+            onBack={() => handleNavigate('home')}
+            onBookingConfirmed={handleBookingConfirmed}
+            onViewAppointments={() => handleNavigate('account')}
+          />
+        )}
+
+        {currentView === 'style-detail' && selectedReel && (
+          <StyleDetailView
+            reel={selectedReel}
+            onBack={() => handleNavigate('home')}
+            onSelectBarberForStyle={(barber, serviceId, styleTitle) => {
+              setPreferredStyle({ serviceId, title: styleTitle });
+              handleOpenBarberBooking(barber);
+            }}
+          />
+        )}
+
+        {currentView === 'search' && (
+          <SearchView
+            onBack={() => handleNavigate('home')}
+            onSelectBarber={handleOpenBarberBooking}
+          />
+        )}
+
+        {currentView === 'studio' && (
+          <StudioView
+            onBack={() => handleNavigate('home')}
+            onSelectBarber={handleOpenBarberBooking}
+          />
         )}
 
         {currentView === 'cart' && (
@@ -202,31 +284,12 @@ export default function App() {
 
       <Footer onNavigate={handleNavigate} />
 
-      <SearchOverlay
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        onSelectBarber={(barber) => setSelectedBarber(barber)}
-      />
-
       <MobileMenuDrawer
         isOpen={isMobileMenuOpen}
         onClose={() => setIsMobileMenuOpen(false)}
-        onSelectBarber={(barber) => setSelectedBarber(barber)}
+        onSelectBarber={handleOpenBarberBooking}
         onNavigate={handleNavigate}
-        onOpenInstagram={() => setIsInstagramOpen(true)}
-      />
-
-      <BookingModal
-        barber={selectedBarber}
-        onClose={() => setSelectedBarber(null)}
-        onBookingConfirmed={handleBookingConfirmed}
-        onViewAppointments={() => handleNavigate('account')}
-      />
-
-      <InstagramModal
-        isOpen={isInstagramOpen}
-        onClose={() => setIsInstagramOpen(false)}
-        onSelectBarber={(barber) => setSelectedBarber(barber)}
+        onOpenInstagram={() => handleNavigate('studio')}
       />
     </div>
   );

@@ -2,10 +2,14 @@ import { useState } from 'react';
 import { SHOP_INFO } from '../data/barbers';
 
 interface HeroSplitBannerProps {
-  onOpenInstagram: () => void;
+  onShowBarbers: () => void;
+  onShowStyles: () => void;
 }
 
-export function HeroSplitBanner({ onOpenInstagram }: HeroSplitBannerProps) {
+export function HeroSplitBanner({
+  onShowBarbers,
+  onShowStyles,
+}: HeroSplitBannerProps) {
   const [leftFailed, setLeftFailed] = useState(false);
   const [rightFailed, setRightFailed] = useState(false);
 
@@ -54,13 +58,22 @@ export function HeroSplitBanner({ onOpenInstagram }: HeroSplitBannerProps) {
             <p className="font-heading text-[16px] leading-[1.8] tracking-[0.04em] text-white/75 font-normal max-w-[430px]">
               {SHOP_INFO.heroHeadline}
             </p>
-            <button
-              type="button"
-              onClick={onOpenInstagram}
-              className="mt-6 inline-flex items-center justify-center bg-white text-black text-[14.5px] font-normal tracking-[0.08em] px-8 py-3 hover:bg-white/90 active:scale-[0.99] transition-all cursor-pointer whitespace-nowrap shrink-0"
-            >
-              {SHOP_INFO.heroCta}
-            </button>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={onShowBarbers}
+                className="inline-flex items-center justify-center bg-white text-black text-[14px] font-normal tracking-[0.08em] px-8 py-3 hover:bg-white/90 active:scale-[0.99] transition-all cursor-pointer whitespace-nowrap shrink-0"
+              >
+                OUR BARBERS
+              </button>
+              <button
+                type="button"
+                onClick={onShowStyles}
+                className="inline-flex items-center justify-center border border-white/35 bg-black text-white text-[14px] font-normal tracking-[0.08em] px-7 py-3 hover:border-white active:scale-[0.99] transition-all cursor-pointer whitespace-nowrap shrink-0"
+              >
+                HAIRSTYLES
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -83,13 +96,22 @@ export function HeroSplitBanner({ onOpenInstagram }: HeroSplitBannerProps) {
             <p className="font-heading text-[15px] leading-[1.7] tracking-[0.05em] text-white font-normal max-w-[320px] [text-wrap:balance] drop-shadow-sm">
               {SHOP_INFO.heroHeadline}
             </p>
-            <button
-              type="button"
-              onClick={onOpenInstagram}
-              className="mt-5 inline-flex items-center justify-center bg-white text-black text-[14px] font-normal tracking-[0.1em] px-10 py-3.5 hover:bg-white/90 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              {SHOP_INFO.heroCta}
-            </button>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={onShowBarbers}
+                className="inline-flex items-center justify-center bg-white text-black text-[13.5px] font-normal tracking-[0.1em] px-7 py-3.5 hover:bg-white/90 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                OUR BARBERS
+              </button>
+              <button
+                type="button"
+                onClick={onShowStyles}
+                className="inline-flex items-center justify-center border border-white/50 bg-black/60 text-white text-[13.5px] font-normal tracking-[0.1em] px-6 py-3.5 hover:border-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                HAIRSTYLES
+              </button>
+            </div>
           </div>
         </div>
 

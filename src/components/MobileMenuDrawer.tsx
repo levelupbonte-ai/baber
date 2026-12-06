@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Instagram, User, X } from 'lucide-react';
+import { Instagram, ShoppingBag, User, X } from 'lucide-react';
 import { BARBERS, SHOP_INFO, type Barber } from '../data/barbers';
 import type { AppView } from './Header';
 
@@ -80,6 +80,18 @@ export function MobileMenuDrawer({
         </nav>
 
         <div className="border-t border-white/[0.08] bg-neutral-950 px-6 py-5 space-y-4">
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onNavigate('collection');
+            }}
+            className="w-full flex items-center gap-3 text-[14px] tracking-[0.04em] text-white/85 hover:text-white transition-colors cursor-pointer py-1"
+          >
+            <ShoppingBag className="w-4 h-4" strokeWidth={1.5} />
+            <span>Products</span>
+          </button>
+
           <button
             type="button"
             onClick={() => {

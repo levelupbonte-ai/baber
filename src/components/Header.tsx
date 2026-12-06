@@ -1,7 +1,15 @@
 import { Menu, Search, ShoppingBag, User } from 'lucide-react';
 import { EssntlLogo } from './EssntlLogo';
 
-export type AppView = 'home' | 'cart' | 'collection' | 'account';
+export type AppView =
+  | 'home'
+  | 'cart'
+  | 'collection'
+  | 'account'
+  | 'booking'
+  | 'style-detail'
+  | 'search'
+  | 'studio';
 
 interface HeaderProps {
   currentView: AppView;
