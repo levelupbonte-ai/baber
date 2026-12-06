@@ -172,12 +172,6 @@ export function Intro() {
               ESSNTL
             </motion.p>
           </div>
-          <motion.span
-            className='absolute bottom-10 left-1/2 h-px w-40 -translate-x-1/2 origin-left bg-white/60'
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 1.2, ease: EASE }}
-          />
         </motion.div>
       )}
     </AnimatePresence>
