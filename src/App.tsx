@@ -56,7 +56,7 @@ export default function App() {
         Skip to content
       </a>
       <Intro />
-      <Cursor />
+      <Cursor active={false} />
       <Header path={path} />
       <MobileBar key={path} book={route.book ?? { label: 'Book a barber', to: '/barbers' }} />
       <AnimatePresence mode="wait" onExitComplete={scrollToTop}>

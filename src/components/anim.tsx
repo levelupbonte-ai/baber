@@ -136,7 +136,7 @@ export function ParallaxImage({
 }
 
 /** A soft dot that follows the mouse and grows over links (mouse only). */
-export function Cursor() {
+export function Cursor({ active = false }: { active?: boolean } = {}) {
   const [enabled, setEnabled] = useState(false);
   const [hover, setHover] = useState(false);
   const x = useMotionValue(-100);
@@ -144,6 +144,10 @@ export function Cursor() {
   const sx = useSpring(x, { stiffness: 500, damping: 40, mass: 0.4 });
   const sy = useSpring(y, { stiffness: 500, damping: 40, mass: 0.4 });
   useEffect(() => {
+    if (!active) {
+      setEnabled(false);
+      return;
+    }
     const fine = window.matchMedia('(pointer: fine)').matches;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!fine || reduce) return;
@@ -155,8 +159,8 @@ export function Cursor() {
     };
     window.addEventListener('pointermove', move, { passive: true });
     return () => window.removeEventListener('pointermove', move);
-  }, [x, y]);
-  if (!enabled) return null;
+  }, [active, x, y]);
+  if (!active || !enabled) return null;
   return (
     <motion.div
       aria-hidden
