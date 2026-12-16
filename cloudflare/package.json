@@ -1,0 +1,6 @@
+{
+  "name": "essntl-cloudflare",
+  "private": true,
+  "type": "module",
+  "devDependencies": { "cf": "1.1.0" }
+}
